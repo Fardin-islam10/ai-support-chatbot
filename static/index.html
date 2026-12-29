@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewell Plumbing & Heating (demo)</title>
+<meta name="description" content="Demo website with an AI support chatbot that answers from the company's own help pages.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M3 0h2v2h1v1h1v3H6v1H2V6H1V3h1V2h1z' fill='%236d28d9'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Press+Start+2P&display=swap">
+<style>
+:root {
+  --navy:#0e1348; --lime:#cfe94b; --violet:#6d28d9; --pink:#ff5fb0; --aqua:#2db7cc; --sun:#ffe45c; --white:#fff; --quiet:#3d4680;
+  --big:"Press Start 2P", "Courier New", monospace;
+  --text:"Jersey 15", "Noto Sans Bengali", "Nirmala UI", "Segoe UI", sans-serif;
+  /* A border with one pixel missing at each corner, and a hard stepped shadow. */
+  --edge:0 -4px var(--navy), 0 4px var(--navy), -4px 0 var(--navy), 4px 0 var(--navy);
+  --drop:4px 12px rgba(14,19,72,.45), 12px 4px rgba(14,19,72,.45), 8px 8px rgba(14,19,72,.45);
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:110px; }
+body { margin:0; font:400 24px/1.3 var(--text); letter-spacing:.02em; font-synthesis:none; color:var(--navy); background:var(--lime) radial-gradient(rgba(14,19,72,.16) 2px, transparent 2px) 0 0 / 24px 24px; }
+h1, h2, h3, p { margin:0; }
+h1, h2 { font:400 48px/1.35 var(--big); text-wrap:balance; }
+h3 { font-size:30px; font-weight:400; line-height:1.1; }
+svg { display:block; shape-rendering:crispEdges; }
+button, input { font:inherit; color:inherit; }
+:focus-visible { outline:4px solid var(--violet); outline-offset:6px; }
+.wrap { width:min(1140px, 100% - 48px); margin-inline:auto; }
+
+.notice { background:var(--navy); color:#fff; font-size:20px; padding:8px 0; text-align:center; }
+.nav { position:sticky; top:16px; z-index:10; margin-top:20px; display:flex; align-items:center; justify-content:space-between; gap:24px; background:#fff; box-shadow:var(--edge), var(--drop); padding:12px 14px 12px 20px; }
+.logo { display:flex; align-items:center; gap:12px; font:400 16px/1 var(--big); color:inherit; text-decoration:none; }
+.logo svg { width:28px; }
+.links { display:flex; gap:26px; }
+.links a { color:inherit; text-decoration:none; }
+.links a:hover { text-decoration:underline; text-decoration-thickness:4px; text-underline-offset:6px; text-decoration-color:var(--pink); }
+
+.button { display:inline-block; border:0; cursor:pointer; background:var(--violet); color:#fff; font:400 14px/1.4 var(--big); padding:14px 18px; box-shadow:var(--edge), 4px 8px var(--navy), 8px 4px var(--navy); }
+.button:hover { background:#5b1fbb; }
+.button:active { transform:translate(4px, 4px); box-shadow:var(--edge); }
+.button.light { background:var(--lime); color:var(--navy); }
+
+.hero { position:relative; text-align:center; padding:84px 0 96px; }
+.ghost { position:absolute; inset:-60px 0 0; z-index:-1; overflow:hidden; color:rgba(14,19,72,.05); font:400 clamp(70px, 15vw, 210px)/1.25 var(--big); text-align:left; }
+.ghost span { display:block; }
+.ghost span:nth-child(2) { text-align:right; }
+.hero h1 { font-size:clamp(30px, 5.2vw, 64px); max-width:16ch; margin:0 auto 24px; }
+.hero p { font-size:28px; max-width:52ch; margin:0 auto 40px; }
+.mascot { width:128px; margin:0 auto 28px; }
+.drip { animation:drip 1.6s steps(4) infinite; }
+@keyframes drip { from { transform:translateY(-2px) } to { transform:translateY(1px) } }
+.prompt { display:flex; gap:18px; max-width:760px; margin:0 auto 34px; background:#fff; padding:14px; box-shadow:var(--edge), var(--drop); }
+.prompt input { flex:1; min-width:0; border:0; background:none; font-size:27px; padding:4px 10px; }
+.prompt input::placeholder { color:var(--quiet); opacity:1; }
+.chips { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; }
+.chip { border:0; cursor:pointer; background:var(--sun); padding:8px 14px; box-shadow:var(--edge); }
+.chip:hover { background:var(--pink); }
+
+.ticker { background:var(--navy); color:var(--lime); overflow:hidden; font:400 16px/1 var(--big); padding:20px 0; white-space:nowrap; }
+.ticker div { display:inline-block; animation:ticker 40s linear infinite; }
+.ticker:hover div { animation-play-state:paused; }
+.ticker i { display:inline-block; width:12px; height:12px; margin:0 26px; background:var(--pink); }
+@keyframes ticker { to { transform:translateX(-50%) } }
+
+.topic { padding:100px 0 0; }
+.title { text-align:center; margin-bottom:52px; }
+.title h2 { font-size:clamp(24px, 3.6vw, 42px); }
+.pill { display:inline-block; background:#fff; box-shadow:var(--edge), 4px 8px var(--navy), 8px 4px var(--navy); padding:4px 16px; margin-bottom:34px; }
+.topic.used .pill { background:var(--pink); }
+.section { transition:background-color .3s steps(3); }
+.section.used { background:var(--sun) !important; }
+
+.cards { display:flex; flex-wrap:wrap; justify-content:center; gap:36px; }
+.card { flex:1 1 300px; max-width:356px; background:#fff; padding:22px; box-shadow:var(--edge), var(--drop); display:flex; flex-direction:column; }
+.dots { display:flex; gap:8px; margin-bottom:22px; }
+.dots i { width:10px; height:10px; background:var(--pink); }
+.dots i:nth-child(2) { background:#e0b400; } .dots i:nth-child(3) { background:var(--aqua); }
+.icon { width:64px; padding:12px; margin:0 0 18px 4px; box-shadow:var(--edge); color:#fff; }
+.card p { margin:10px 0 22px; }
+.bar { height:8px; margin-top:auto; }
+
+.panel { background:var(--navy); box-shadow:0 -8px var(--navy), 0 8px var(--navy), -8px 0 var(--navy), 8px 0 var(--navy), 16px 16px var(--violet); padding:64px 48px 72px; color:#fff; }
+.panel .pill { background:var(--lime); color:var(--navy); box-shadow:4px 4px var(--pink); }
+.prices { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:56px 36px; }
+.price { position:relative; background:#fff; color:var(--navy); padding:38px 20px 20px; box-shadow:0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff, 8px 8px var(--lime); }
+.tag { position:absolute; left:12px; top:-24px; background:var(--lime); font:400 18px/1 var(--big); padding:13px 14px; box-shadow:4px 4px var(--pink); }
+.price p { margin-top:8px; }
+
+.road { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; position:relative; margin-bottom:44px; }
+.road::before { content:""; position:absolute; left:0; right:0; top:22px; height:12px; background:repeating-linear-gradient(90deg, var(--violet) 0 24px, var(--navy) 24px 36px); }
+.stop { position:relative; border:0; background:none; cursor:pointer; display:grid; justify-items:center; align-content:start; gap:18px; padding:0 6px; }
+.stop b { width:56px; height:56px; display:grid; place-items:center; background:#fff; box-shadow:var(--edge), 0 10px var(--navy); font:400 18px/1 var(--big); }
+.stop[aria-selected=true] b { background:var(--pink); transform:translateY(-6px); }
+.split { display:grid; grid-template-columns:1.4fr 1fr; gap:40px; }
+.step { background:#fff; padding:34px; box-shadow:var(--edge), var(--drop); min-height:250px; }
+.step h3 { font:400 24px/1.4 var(--big); margin-bottom:16px; }
+.step p { font-size:28px; }
+.step[hidden] { display:none; }
+.asks { background:var(--navy); color:#fff; padding:28px; box-shadow:var(--edge); }
+.asks h3 { color:var(--lime); margin-bottom:20px; }
+.asks button { display:flex; align-items:center; gap:14px; width:100%; text-align:left; border:0; cursor:pointer; color:#fff; background:#262c6e; padding:14px; margin-top:12px; }
+.asks button::before { content:""; flex:none; width:12px; height:12px; background:var(--aqua); }
+.asks button:hover { background:var(--violet); }
+
+.groups { display:grid; gap:52px; max-width:860px; margin:0 auto; }
+.groups > div > h3 { font:400 20px/1.4 var(--big); margin-bottom:22px; }
+details { background:#fff; box-shadow:var(--edge); margin-bottom:20px; }
+summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:16px; font-size:28px; padding:12px 18px; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:"+"; flex:none; width:36px; height:36px; display:grid; place-items:center; background:var(--violet); color:#fff; font:400 16px/1 var(--big); }
+details[open] summary::after { content:"-"; background:var(--pink); color:var(--navy); }
+details p { padding:0 18px 18px; max-width:66ch; }
+
+.end { margin:110px auto 0; text-align:center; }
+.end h2 { font-size:clamp(24px, 3.6vw, 42px); }
+.end p { font-size:28px; margin:22px auto 34px; max-width:48ch; }
+footer { padding:64px 0 130px; text-align:center; }
+.tel { white-space:nowrap; }
+.failed { text-align:center; padding:80px 24px 0; font-size:28px; }
+
+@media (max-width:900px) { .links { display:none; } .split { grid-template-columns:1fr; } }
+@media (max-width:640px) {
+  .hero { padding:32px 0 72px; }
+  .hero p { font-size:24px; margin-bottom:28px; }
+  .mascot { width:88px; margin-bottom:20px; }
+  .prompt { flex-direction:column; }
+  .prompt input { padding:10px; }
+  .panel { padding:44px 18px 48px; }
+  .logo { font-size:13px; }
+  .nav .button { font-size:11px; padding:12px; }
+  .topic { padding-top:76px; }
+  .stop span { display:none; }
+  .stop b { width:44px; height:44px; font-size:14px; }
+  .road::before { top:16px; }
+  .step { min-height:0; padding:24px; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *, *::before, *::after { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<div class="notice"><div class="wrap">Demo website. Tidewell is a made-up company, so please don't enter real personal details.</div></div>
+
+<nav class="nav wrap" aria-label="Main">
+  <a class="logo" href="#top"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M3 0h2v2h1v1h1v3H6v1H2V6H1V3h1V2h1z" fill="#6d28d9"/><path d="M2 4h1v2H2z" fill="#fff"/></svg>Tidewell</a>
+  <div class="links">
+    <a href="#services">Services</a><a href="#prices">Prices</a><a href="#booking-and-visits">Visits</a><a href="#good-to-know">Good to know</a>
+  </div>
+  <button class="button" type="button" data-ask="">Ask us</button>
+</nav>
+
+<header class="hero wrap" id="top">
+  <div class="ghost" aria-hidden="true"><span>PIPES</span><span>HEAT</span><span>DRAINS</span></div>
+  <div class="mascot" id="mascot" aria-hidden="true"></div>
+  <h1>Plumbing help, day or night</h1>
+  <p>We fix pipes, heaters, boilers and drains in Marlow Bay and nearby towns, usually in one visit. Ask a question and get an answer now.</p>
+  <form class="prompt" id="prompt">
+    <input name="question" maxlength="1000" autocomplete="off" aria-label="Your question" placeholder="My tap won't stop dripping...">
+    <button class="button">Ask</button>
+  </form>
+  <div class="chips">
+    <button class="chip" type="button" data-ask="How much is a visit?">How much is a visit?</button>
+    <button class="chip" type="button" data-ask="Are you open on Saturday?">Are you open on Saturday?</button>
+    <button class="chip" type="button" data-ask="My pipe burst, what do I do?">My pipe burst!</button>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
+
+<main id="help"></main>
+
+<section class="panel end wrap">
+  <h2>Still leaking?</h2>
+  <p>Ask the chat, or call <span class="tel">555-0142</span>. For emergencies, call <span class="tel">555-0199</span> at any time.</p>
+  <button class="button light" type="button" data-ask="">Ask a question</button>
+</section>
+<footer class="wrap">Tidewell Plumbing & Heating is a made-up company for an AI chatbot demo.</footer>
+
+<script>
+const help = document.getElementById("help");
+const make = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+};
+const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/* Pixel icons, drawn as 8 by 8 grids. */
+const icons = {
+  pipe:  ["###.....", "###.....", ".##.....", ".##.....", ".######.", ".######.", ".....###", ".....###"],
+  drop:  ["...##...", "...##...", "..####..", ".######.", ".######.", ".######.", "..####..", "........"],
+  flame: ["...#....", "..##.#..", "..####..", ".######.", ".##.###.", ".#...##.", ".##.##..", "..###..."],
+  drain: ["..####..", ".#....#.", "#.#..#.#", "#......#", "#......#", "#.#..#.#", ".#....#.", "..####.."],
+  cross: ["##....##", ".##..##.", "..####..", "...##...", "..####..", ".##..##.", "##....##", "........"],
+};
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 8 8");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = icons[name].map((row, y) => [...row].map((c, x) => c === "#" ? `<path fill="currentColor" d="M${x} ${y}h1v1h-1z"/>` : "").join("")).join("");
+  return svg;
+}
+
+function part(s, tag, className) {
+  const node = make(tag, `section ${className}`);
+  node.id = s.id;
+  return node;
+}
+function topicBox(name, heading, className = "") {
+  const topic = make("section", `topic wrap ${className}`), title = make("div", "title");
+  topic.id = slug(name);
+  title.append(make("span", "pill", name), make("h2", "", heading));
+  help.append(topic);
+  return { topic, title };
+}
+
+function showServices(name, sections) {
+  const { topic, title } = topicBox(name, "What we fix");
+  const cards = make("div", "cards"), colors = ["#6d28d9", "#2947c7", "#c2187a", "#0b7285", "#0e1348"], names = Object.keys(icons);
+  sections.forEach((s, i) => {
+    const card = part(s, "article", "card"), dots = make("div", "dots"), art = make("div", "icon"), bar = make("div", "bar");
+    dots.append(make("i"), make("i"), make("i"));
+    art.style.background = bar.style.background = colors[i % colors.length];
+    art.append(icon(names[i % names.length]));
+    card.append(dots, art, make("h3", "", s.title), make("p", "", s.text), bar);
+    cards.append(card);
+  });
+  topic.append(title, cards);
+}
+
+function showPrices(name, sections) {
+  const { topic, title } = topicBox(name, "Know the price first");
+  const panel = make("div", "panel"), grid = make("div", "prices");
+  for (const s of sections) {
+    const box = part(s, "article", "price");
+    const found = s.text.match(/(costs?|is|extra|starts at) (\$\d[\d,]*\d|\$\d)/);  // the tag always follows the document
+    if (found) box.append(make("span", "tag", (found[1] === "starts at" ? "from " : found[1] === "extra" ? "+" : "") + found[2]));
+    box.append(make("h3", "", s.title), make("p", "", s.text));
+    grid.append(box);
+  }
+  panel.append(title, grid);
+  topic.append(panel);
+}
+
+function showVisits(name, sections) {
+  const { topic, title } = topicBox(name, "How a visit works");
+  const road = make("div", "road"), split = make("div", "split"), steps = make("div"), asks = make("aside", "asks");
+  road.setAttribute("role", "tablist");
+  road.setAttribute("aria-label", name);
+  const tabs = sections.map((s, i) => {
+    const tab = make("button", "stop"), step = part(s, "article", "step");
+    tab.type = "button";
+    tab.id = `tab-${s.id}`;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", s.id);
+    tab.setAttribute("aria-label", s.title);
+    tab.append(make("b", "", String(i + 1)), make("span", "", s.title));
+    step.setAttribute("role", "tabpanel");
+    step.setAttribute("aria-labelledby", tab.id);
+    step.append(make("h3", "", s.title), make("p", "", s.text));
+    tab.addEventListener("click", () => select(i));
+    tab.addEventListener("keydown", e => {
+      const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (move) select((i + move + tabs.length) % tabs.length).focus();
+    });
+    step.reveal = () => select(i);
+    road.append(tab);
+    steps.append(step);
+    return tab;
+  });
+  function select(chosen) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", i === chosen);
+      tab.tabIndex = i === chosen ? 0 : -1;
+      steps.children[i].hidden = i !== chosen;
+    });
+    return tabs[chosen];
+  }
+  select(0);
+  asks.append(make("h3", "", "Ask the chat"));
+  for (const question of ["Can I cancel my visit?", "Can you come on a Saturday?", "Do I need to be home?"]) {
+    const button = make("button", "", question);
+    button.type = "button";
+    button.dataset.ask = question;
+    asks.append(button);
+  }
+  split.append(steps, asks);
+  topic.append(title, road, split);
+}
+
+function showRest(topics) {
+  const { topic, title } = topicBox("Good to know", "Quick answers");
+  const groups = make("div", "groups");
+  for (const [name, sections] of topics) {
+    const group = make("div");
+    group.append(make("h3", "", name));
+    for (const s of sections) {
+      const item = part(s, "details", "item");
+      item.append(make("summary", "", s.title), make("p", "", s.text));
+      item.reveal = () => { item.open = true; };
+      group.append(item);
+    }
+    groups.append(group);
+  }
+  topic.append(title, groups);
+}
+
+function showSource() {
+  document.querySelectorAll(".used").forEach(n => n.classList.remove("used"));
+  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!target) return;
+  if (!target.classList.contains("section")) { target.scrollIntoView(); return; }
+  target.reveal?.();
+  target.classList.add("used");
+  target.closest(".topic").classList.add("used");
+  target.scrollIntoView({ block: "center" });
+}
+
+fetch("/api/info").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(({ sections }) => {
+  const topics = Map.groupBy ? Map.groupBy(sections, s => s.document) : sections.reduce((m, s) => m.set(s.document, [...(m.get(s.document) ?? []), s]), new Map());
+  const layouts = { "Services": showServices, "Prices": showPrices, "Booking and visits": showVisits };
+  for (const [name, show] of Object.entries(layouts)) if (topics.has(name)) { show(name, topics.get(name)); topics.delete(name); }
+  if (topics.size) showRest(topics);
+  if (location.hash) document.fonts.ready.then(showSource);
+}).catch(() => help.append(make("p", "failed", "The help pages didn't load. Refresh the page, or call 555-0142.")));
+
+const words = ["Pipes", "Water heaters", "Boilers", "Drains", "Emergencies 24/7", "12-month guarantee"];
+for (let i = 0; i < 4; i++) for (const word of words) document.getElementById("ticker").append(word, make("i"));
+
+addEventListener("hashchange", showSource);
+addEventListener("click", e => {
+  const button = e.target.closest("[data-ask]");
+  if (button) window.SupportChat?.open(button.dataset.ask);
+});
+document.getElementById("prompt").addEventListener("submit", e => {
+  e.preventDefault();
+  const { question } = e.target.elements;
+  window.SupportChat?.open(question.value);
+  question.value = "";
+});
+addEventListener("DOMContentLoaded", () => { document.getElementById("mascot").innerHTML = window.SupportChat?.mascot ?? ""; });
+</script>
+<script src="/widget.js" defer></script>
+</body>
+</html>
