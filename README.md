@@ -1,5 +1,9 @@
 # AI support chatbot (demo)
 
+**Live demo:** https://ai-support-chatbot-subf.onrender.com/
+
+The first visit can take about a minute, because the free server sleeps when nobody is using it.
+
 A website chat that answers customers from a company's own help documents, shows
 where each answer came from, and passes the customer to a person when it is not sure.
 
