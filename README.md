@@ -27,7 +27,7 @@ python -m venv .venv
 .venv\Scripts\python run.py
 ```
 
-Open http://localhost:8010. Without an AI key it quotes the closest help section word for word.
+Open the address shown in the terminal. Without an AI key it quotes the closest help section word for word.
 
 ## Turn on AI answers
 
